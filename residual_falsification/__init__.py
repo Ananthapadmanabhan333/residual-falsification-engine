@@ -13,6 +13,14 @@ from .types import (
     EngineConfig,
 )
 from .interfaces import DynamicModel, StatisticalTest, BaseFalsifier
+from .models import ModularArmDynamics
+from .engine import ResidualFalsificationEngine
+from .statistics import (
+    distance_covariance,
+    permutation_distance_independence_test,
+    hotelling_t2_zero_mean_test,
+    portmanteau_whiteness_test,
+)
 
 __version__ = "0.1.0"
 __all__ = [
@@ -26,4 +34,10 @@ __all__ = [
     "DynamicModel",
     "StatisticalTest",
     "BaseFalsifier",
+    "ModularArmDynamics",
+    "ResidualFalsificationEngine",
+    "distance_covariance",
+    "permutation_distance_independence_test",
+    "hotelling_t2_zero_mean_test",
+    "portmanteau_whiteness_test",
 ]
