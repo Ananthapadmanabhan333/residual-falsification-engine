@@ -1,0 +1,82 @@
+{
+  "timestamp": "2026-12-30T07:43:31Z",
+  "hardware": "x86_64 Linux VM",
+  "sample_size_eval": [
+    {
+      "sample_size": 25,
+      "rfe_statistical_power": 1.0,
+      "naive_norm_power": 1.0,
+      "latency_p50_ms": 14.91,
+      "latency_p95_ms": 19.33,
+      "mean_execution_ms": 15.95
+    },
+    {
+      "sample_size": 50,
+      "rfe_statistical_power": 1.0,
+      "naive_norm_power": 1.0,
+      "latency_p50_ms": 36.39,
+      "latency_p95_ms": 39.4,
+      "mean_execution_ms": 36.57
+    },
+    {
+      "sample_size": 100,
+      "rfe_statistical_power": 1.0,
+      "naive_norm_power": 1.0,
+      "latency_p50_ms": 119.04,
+      "latency_p95_ms": 140.15,
+      "mean_execution_ms": 119.74
+    },
+    {
+      "sample_size": 200,
+      "rfe_statistical_power": 1.0,
+      "naive_norm_power": 1.0,
+      "latency_p50_ms": 624.86,
+      "latency_p95_ms": 701.45,
+      "mean_execution_ms": 616.51
+    },
+    {
+      "sample_size": 400,
+      "rfe_statistical_power": 1.0,
+      "naive_norm_power": 1.0,
+      "latency_p50_ms": 2444.95,
+      "latency_p95_ms": 2573.16,
+      "mean_execution_ms": 2335.85
+    }
+  ],
+  "compound_fault_detection": {
+    "H1_nominal": {
+      "description": "No change",
+      "status": "FALSIFIED",
+      "overall_p_value": 0.0,
+      "action_dcor": 0.3902,
+      "state_dcor": 0.5049,
+      "recommendation": "Action-conditioned residual shift detected: dynamics function f(x, u) has unmodeled torque/control dependency. Widen hypothesis set."
+    },
+    "H2_mass_only": {
+      "description": "Joint 1 mass shift only",
+      "status": "FALSIFIED",
+      "overall_p_value": 0.0,
+      "action_dcor": 0.3915,
+      "state_dcor": 0.8082,
+      "recommendation": "Action-conditioned residual shift detected: dynamics function f(x, u) has unmodeled torque/control dependency. Widen hypothesis set."
+    },
+    "H3_friction_only": {
+      "description": "Friction shift only",
+      "status": "FALSIFIED",
+      "overall_p_value": 0.0,
+      "action_dcor": 0.3172,
+      "state_dcor": 0.4426,
+      "recommendation": "Action-conditioned residual shift detected: dynamics function f(x, u) has unmodeled torque/control dependency. Widen hypothesis set."
+    },
+    "H4_true_compound": {
+      "description": "Compound mass and friction shift",
+      "status": "VALID",
+      "overall_p_value": 0.4835754499532756,
+      "action_dcor": 0.2701,
+      "state_dcor": 0.2728,
+      "recommendation": "Residuals are zero-mean, white, and statistically independent of actions and states. Hypothesis adequately explains empirical shift."
+    }
+  },
+  "latency_profile": {},
+  "summary": {}
+}
