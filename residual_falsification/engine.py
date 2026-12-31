@@ -35,13 +35,22 @@ class ResidualFalsificationEngine(BaseFalsifier):
         self.buffer: List[TransitionSample] = []
 
     def ingest_sample(self, sample: TransitionSample) -> None:
-        """Add sample to sliding window buffer."""
+        """Add sample to sliding window buffer with validation."""
+        if not isinstance(sample, TransitionSample):
+            raise TypeError(f"Expected TransitionSample, got {type(sample).__name__}")
+        state = np.asarray(sample.state, dtype=np.float64)
+        action = np.asarray(sample.action, dtype=np.float64)
+        next_state = np.asarray(sample.next_state, dtype=np.float64)
+        if np.isnan(state).any() or np.isnan(action).any() or np.isnan(next_state).any():
+            raise ValueError("TransitionSample state, action, or next_state contains NaN values.")
+        if np.isinf(state).any() or np.isinf(action).any() or np.isinf(next_state).any():
+            raise ValueError("TransitionSample state, action, or next_state contains infinite values.")
         self.buffer.append(sample)
         if len(self.buffer) > self.config.max_history:
             self.buffer.pop(0)
 
     def ingest_batch(self, samples: List[TransitionSample]) -> None:
-        """Add batch of samples."""
+        """Add batch of samples with validation."""
         for s in samples:
             self.ingest_sample(s)
 
@@ -55,9 +64,11 @@ class ResidualFalsificationEngine(BaseFalsifier):
 
     def extract_arrays(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Extract states, actions, next_states as matrices."""
-        states = np.array([s.state for s in self.buffer])
-        actions = np.array([s.action for s in self.buffer])
-        next_states = np.array([s.next_state for s in self.buffer])
+        if not self.buffer:
+            return np.empty((0, 0)), np.empty((0, 0)), np.empty((0, 0))
+        states = np.array([np.asarray(s.state, dtype=np.float64) for s in self.buffer])
+        actions = np.array([np.asarray(s.action, dtype=np.float64) for s in self.buffer])
+        next_states = np.array([np.asarray(s.next_state, dtype=np.float64) for s in self.buffer])
         return states, actions, next_states
 
     def compute_residuals(self, model: DynamicModel) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -172,9 +183,38 @@ class ResidualFalsificationEngine(BaseFalsifier):
             sample_count=n,
             test_statistics=tests,
             residual_mean=np.mean(residuals, axis=0),
-            residual_cov=np.cov(residuals, rowvar=False) if residuals.shape[1] > 1 else np.array([[np.var(residuals)]]),
+            residual_cov=np.cov(residuals, rowvar=False) if residuals.shape[1] > 1 else np.array([[float(np.var(residuals))]]),
             action_residual_dependence_score=float(action_dcor),
             state_residual_dependence_score=float(state_dcor),
             recommendation=diag,
             execution_time_ms=elapsed
         )
+
+    def evaluate_hypotheses_batch(
+        self,
+        hypothesis_model_pairs: List[Tuple[Hypothesis, DynamicModel]]
+    ) -> List[FalsificationResult]:
+        """
+        Evaluate multiple candidate hypotheses in batch.
+        Returns results ordered as provided.
+        """
+        return [self.evaluate_hypothesis(hypo, model) for hypo, model in hypothesis_model_pairs]
+
+    def rank_hypotheses(
+        self,
+        hypothesis_model_pairs: List[Tuple[Hypothesis, DynamicModel]]
+    ) -> List[Tuple[Hypothesis, FalsificationResult]]:
+        """
+        Evaluate and rank hypotheses. Valid hypotheses are prioritized over falsified ones,
+        and sorted by overall p-value descending (most plausible first).
+        """
+        evaluated = [
+            (hypo, self.evaluate_hypothesis(hypo, model))
+            for hypo, model in hypothesis_model_pairs
+        ]
+        # Sort: status==VALID (True > False), then descending overall_p_value
+        evaluated.sort(
+            key=lambda pair: (pair[1].status == FalsificationStatus.VALID, pair[1].overall_p_value),
+            reverse=True
+        )
+        return evaluated

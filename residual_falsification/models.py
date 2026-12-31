@@ -23,14 +23,25 @@ class ModularArmDynamics(DynamicModel):
         dt: float = 0.05,
         noise_std: float = 0.01
     ):
-        self.m1 = m1
-        self.m2 = m2
-        self.l1 = l1
-        self.l2 = l2
-        self.b1 = b1
-        self.b2 = b2
-        self.dt = dt
-        self.noise_std = noise_std
+        if m1 <= 0 or m2 <= 0:
+            raise ValueError(f"Link masses must be positive: m1={m1}, m2={m2}")
+        if l1 <= 0 or l2 <= 0:
+            raise ValueError(f"Link lengths must be positive: l1={l1}, l2={l2}")
+        if dt <= 0:
+            raise ValueError(f"Integration time step dt must be positive: dt={dt}")
+        if b1 < 0 or b2 < 0:
+            raise ValueError(f"Friction/damping coefficients cannot be negative: b1={b1}, b2={b2}")
+        if noise_std < 0:
+            raise ValueError(f"Process noise standard deviation cannot be negative: noise_std={noise_std}")
+
+        self.m1 = float(m1)
+        self.m2 = float(m2)
+        self.l1 = float(l1)
+        self.l2 = float(l2)
+        self.b1 = float(b1)
+        self.b2 = float(b2)
+        self.dt = float(dt)
+        self.noise_std = float(noise_std)
         self.g = 9.81
 
     def compute_accelerations(

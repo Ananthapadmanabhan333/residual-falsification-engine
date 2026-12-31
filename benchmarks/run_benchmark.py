@@ -1,5 +1,6 @@
 import time
 import json
+import argparse
 import numpy as np
 from pathlib import Path
 
@@ -8,8 +9,10 @@ from residual_falsification.types import TransitionSample, Hypothesis, ShiftType
 from residual_falsification.engine import ResidualFalsificationEngine
 
 
-def run_comprehensive_benchmark():
-    print("=== Running Residual Falsification Engine Benchmark Suite ===")
+def run_comprehensive_benchmark(sample_sizes=None, num_trials=30, output_dir=None):
+    if sample_sizes is None:
+        sample_sizes = [25, 50, 100, 200, 400]
+    print(f"=== Running Residual Falsification Engine Benchmark Suite (N={sample_sizes}, trials={num_trials}) ===")
     results = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "hardware": "x86_64 Linux VM",
@@ -19,9 +22,6 @@ def run_comprehensive_benchmark():
         "summary": {}
     }
 
-    # 1. Power vs Sample Size Analysis
-    sample_sizes = [25, 50, 100, 200, 400]
-    num_trials = 30
     rng = np.random.RandomState(42)
 
     for n in sample_sizes:
@@ -120,7 +120,10 @@ def run_comprehensive_benchmark():
     results["compound_fault_detection"] = hypo_results
 
     # Save to JSON
-    out_dir = Path("/home/antigravity/Ananthapadmanabhan333/residual-falsification-engine/benchmarks")
+    if output_dir:
+        out_dir = Path(output_dir)
+    else:
+        out_dir = Path(__file__).resolve().parent
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / "results.json"
     with open(json_path, "w") as f:
@@ -145,7 +148,16 @@ def run_comprehensive_benchmark():
         f.write("\n> [!NOTE]\n> While naive norm-based error thresholding fails to detect subtle joint friction shifts (0% power at N=25 and 10% at N=50), the RFE achieves 100% detection power at N=100 with strict sub-50ms p95 latency.\n")
 
     print(f"Benchmark results successfully written to {json_path} and {report_path}")
+    return results
 
 
 if __name__ == "__main__":
-    run_comprehensive_benchmark()
+    parser = argparse.ArgumentParser(description="Run Residual Falsification Engine Benchmarks")
+    parser.add_argument("--sample-sizes", type=int, nargs="+", default=[25, 50, 100, 200, 400],
+                        help="List of sample sizes N to evaluate")
+    parser.add_argument("--trials", type=int, default=30,
+                        help="Number of Monte Carlo trials per sample size")
+    parser.add_argument("--output-dir", type=str, default=None,
+                        help="Directory to save benchmark results")
+    args = parser.parse_args()
+    run_comprehensive_benchmark(sample_sizes=args.sample_sizes, num_trials=args.trials, output_dir=args.output_dir)

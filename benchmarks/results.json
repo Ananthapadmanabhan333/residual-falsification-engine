@@ -1,46 +1,46 @@
 {
-  "timestamp": "2026-12-30T07:43:31Z",
+  "timestamp": "2026-12-31T06:41:23Z",
   "hardware": "x86_64 Linux VM",
   "sample_size_eval": [
     {
       "sample_size": 25,
       "rfe_statistical_power": 1.0,
       "naive_norm_power": 1.0,
-      "latency_p50_ms": 14.91,
-      "latency_p95_ms": 19.33,
-      "mean_execution_ms": 15.95
+      "latency_p50_ms": 3.94,
+      "latency_p95_ms": 4.4,
+      "mean_execution_ms": 4.01
     },
     {
       "sample_size": 50,
       "rfe_statistical_power": 1.0,
       "naive_norm_power": 1.0,
-      "latency_p50_ms": 36.39,
-      "latency_p95_ms": 39.4,
-      "mean_execution_ms": 36.57
+      "latency_p50_ms": 5.7,
+      "latency_p95_ms": 6.22,
+      "mean_execution_ms": 5.82
     },
     {
       "sample_size": 100,
       "rfe_statistical_power": 1.0,
       "naive_norm_power": 1.0,
-      "latency_p50_ms": 119.04,
-      "latency_p95_ms": 140.15,
-      "mean_execution_ms": 119.74
+      "latency_p50_ms": 10.05,
+      "latency_p95_ms": 10.99,
+      "mean_execution_ms": 10.17
     },
     {
       "sample_size": 200,
       "rfe_statistical_power": 1.0,
       "naive_norm_power": 1.0,
-      "latency_p50_ms": 624.86,
-      "latency_p95_ms": 701.45,
-      "mean_execution_ms": 616.51
+      "latency_p50_ms": 30.61,
+      "latency_p95_ms": 32.71,
+      "mean_execution_ms": 30.8
     },
     {
       "sample_size": 400,
       "rfe_statistical_power": 1.0,
       "naive_norm_power": 1.0,
-      "latency_p50_ms": 2444.95,
-      "latency_p95_ms": 2573.16,
-      "mean_execution_ms": 2335.85
+      "latency_p50_ms": 166.68,
+      "latency_p95_ms": 176.93,
+      "mean_execution_ms": 167.55
     }
   ],
   "compound_fault_detection": {

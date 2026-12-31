@@ -70,10 +70,11 @@ Measured across 30 Monte Carlo trials per sample configuration on an x86_64 Ubun
 
 | Sample Size ($N$) | RFE Falsification Power | Naive Norm Power | p50 Latency (ms) | p95 Latency (ms) |
 |---|---|---|---|---|
-| **25** | **100.0%** | 100.0% | 14.91 ms | 19.33 ms |
-| **50** | **100.0%** | 100.0% | 36.39 ms | 39.40 ms |
-| **100** | **100.0%** | 100.0% | 119.04 ms | 140.15 ms |
-| **200** | **100.0%** | 100.0% | 624.86 ms | 701.45 ms |
+| **25** | **100.0%** | 100.0% | **3.94 ms** | **4.40 ms** |
+| **50** | **100.0%** | 100.0% | **5.70 ms** | **6.22 ms** |
+| **100** | **100.0%** | 100.0% | **10.05 ms** | **10.99 ms** |
+| **200** | **100.0%** | 100.0% | **30.61 ms** | **32.71 ms** |
+| **400** | **100.0%** | 100.0% | **166.68 ms** | **176.93 ms** |
 
 ### Compound Fault Hypothesis Disambiguation
 Under a true physical compound shift (mass shift $m_1 = 2.2$ kg + damping $b_2 = 0.9$ Ns/m):
@@ -95,7 +96,7 @@ Full experimental setup and derivation in [docs/REPORT.md](docs/REPORT.md) and [
 ```bash
 git clone https://github.com/Ananthapadmanabhan333/residual-falsification-engine.git
 cd residual-falsification-engine
-pip install -e .
+pip install -e ".[dev]"
 ```
 
 ### Python API Usage
@@ -115,7 +116,7 @@ engine = ResidualFalsificationEngine(EngineConfig(alpha=0.01))
 # 2. Ingest observed transitions from robot/sensor
 # engine.ingest_batch(samples)
 
-# 3. Evaluate candidate adapted model
+# 3. Evaluate single candidate adapted model
 candidate_model = ModularArmDynamics(b1=0.5)
 hypo = Hypothesis("h_friction", "Joint 1 friction shift", ShiftType.SINGLE_PARAMETER)
 
@@ -123,6 +124,17 @@ result = engine.evaluate_hypothesis(hypo, candidate_model)
 print(f"Status: {result.status.value}")
 print(f"P-value: {result.overall_p_value:.4f}")
 print(f"Diagnosis: {result.recommendation}")
+print(f"Serialized JSON: {result.to_dict()}")
+
+# 4. Rank multiple competing hypotheses
+hypotheses_and_models = [
+    (Hypothesis("h1", "Nominal", ShiftType.SINGLE_PARAMETER), ModularArmDynamics()),
+    (Hypothesis("h2", "Friction only", ShiftType.SINGLE_PARAMETER), ModularArmDynamics(b1=0.5)),
+    (Hypothesis("h3", "Compound fault", ShiftType.COMPOUND_FAULT), ModularArmDynamics(m1=2.0, b2=0.8)),
+]
+ranked = engine.rank_hypotheses(hypotheses_and_models)
+best_hypo, best_result = ranked[0]
+print(f"Most plausible hypothesis: {best_hypo.hypothesis_id} ({best_result.status.value})")
 ```
 
 ### Running Tests and Benchmarks

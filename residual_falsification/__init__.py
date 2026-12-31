@@ -17,6 +17,7 @@ from .models import ModularArmDynamics
 from .engine import ResidualFalsificationEngine
 from .statistics import (
     distance_covariance,
+    distance_correlation,
     permutation_distance_independence_test,
     hotelling_t2_zero_mean_test,
     portmanteau_whiteness_test,
@@ -37,6 +38,7 @@ __all__ = [
     "ModularArmDynamics",
     "ResidualFalsificationEngine",
     "distance_covariance",
+    "distance_correlation",
     "permutation_distance_independence_test",
     "hotelling_t2_zero_mean_test",
     "portmanteau_whiteness_test",
