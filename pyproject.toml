@@ -35,12 +35,25 @@ dependencies = [
     "scipy>=1.10.0"
 ]
 
+[project.urls]
+Homepage = "https://github.com/Ananthapadmanabhan333/residual-falsification-engine"
+Documentation = "https://github.com/Ananthapadmanabhan333/residual-falsification-engine#readme"
+Repository = "https://github.com/Ananthapadmanabhan333/residual-falsification-engine.git"
+"Bug Tracker" = "https://github.com/Ananthapadmanabhan333/residual-falsification-engine/issues"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0"
 ]
 
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["residual_falsification*"]
+exclude = ["tests*", "web*", "benchmarks*", "docs*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+addopts = "-v --strict-markers"
+pythonpath = ["."]

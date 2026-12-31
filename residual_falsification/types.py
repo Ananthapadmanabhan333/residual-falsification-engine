@@ -25,6 +25,15 @@ class TransitionSample:
     timestamp: float = 0.0
     metadata: Dict[str, Any] = field(default_factory=dict)
 
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "state": self.state.tolist() if isinstance(self.state, np.ndarray) else list(self.state),
+            "action": self.action.tolist() if isinstance(self.action, np.ndarray) else list(self.action),
+            "next_state": self.next_state.tolist() if isinstance(self.next_state, np.ndarray) else list(self.next_state),
+            "timestamp": self.timestamp,
+            "metadata": self.metadata,
+        }
+
 
 @dataclass
 class Hypothesis:
@@ -34,9 +43,19 @@ class Hypothesis:
     parameters: Dict[str, float] = field(default_factory=dict)
     prior_probability: float = 1.0
 
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "hypothesis_id": self.hypothesis_id,
+            "description": self.description,
+            "shift_type": self.shift_type.value,
+            "parameters": self.parameters,
+            "prior_probability": self.prior_probability,
+        }
+
 
 @dataclass
 class TestStatistic:
+    __test__ = False  # Inform pytest this is a data model, not a test case suite
     test_name: str
     statistic_value: float
     p_value: float
@@ -44,6 +63,17 @@ class TestStatistic:
     rejected: bool
     degrees_of_freedom: Optional[int] = None
     details: Dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "test_name": self.test_name,
+            "statistic_value": self.statistic_value,
+            "p_value": self.p_value,
+            "threshold": self.threshold,
+            "rejected": self.rejected,
+            "degrees_of_freedom": self.degrees_of_freedom,
+            "details": self.details,
+        }
 
 
 @dataclass
@@ -60,6 +90,22 @@ class FalsificationResult:
     state_residual_dependence_score: float
     recommendation: str
     execution_time_ms: float
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "hypothesis_id": self.hypothesis_id,
+            "status": self.status.value,
+            "overall_p_value": self.overall_p_value,
+            "significance_level": self.significance_level,
+            "sample_count": self.sample_count,
+            "test_statistics": [t.to_dict() for t in self.test_statistics],
+            "residual_mean": self.residual_mean.tolist() if isinstance(self.residual_mean, np.ndarray) else list(self.residual_mean),
+            "residual_cov": self.residual_cov.tolist() if isinstance(self.residual_cov, np.ndarray) else list(self.residual_cov),
+            "action_residual_dependence_score": self.action_residual_dependence_score,
+            "state_residual_dependence_score": self.state_residual_dependence_score,
+            "recommendation": self.recommendation,
+            "execution_time_ms": self.execution_time_ms,
+        }
 
 
 @dataclass

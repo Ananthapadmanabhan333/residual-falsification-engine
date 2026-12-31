@@ -1,17 +1,17 @@
 # Residual Falsification Engine — Benchmark Report
 
-**Execution Date**: 2026-12-30T07:43:31Z  
+**Execution Date**: 2026-12-31T06:41:23Z  
 **Platform**: x86_64 Linux VM  
 
 ## 1. Statistical Power vs. Sample Size
 
 | Sample Size (N) | RFE Falsification Power | Naive Norm Power | p50 Latency (ms) | p95 Latency (ms) |
 |---|---|---|---|---|
-| 25 | 100.0% | 100.0% | 14.91 ms | 19.33 ms |
-| 50 | 100.0% | 100.0% | 36.39 ms | 39.4 ms |
-| 100 | 100.0% | 100.0% | 119.04 ms | 140.15 ms |
-| 200 | 100.0% | 100.0% | 624.86 ms | 701.45 ms |
-| 400 | 100.0% | 100.0% | 2444.95 ms | 2573.16 ms |
+| 25 | 100.0% | 100.0% | 3.94 ms | 4.4 ms |
+| 50 | 100.0% | 100.0% | 5.7 ms | 6.22 ms |
+| 100 | 100.0% | 100.0% | 10.05 ms | 10.99 ms |
+| 200 | 100.0% | 100.0% | 30.61 ms | 32.71 ms |
+| 400 | 100.0% | 100.0% | 166.68 ms | 176.93 ms |
 
 ## 2. Compound Fault Hypothesis Disambiguation
 
