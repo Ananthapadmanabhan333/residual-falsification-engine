@@ -56,3 +56,4 @@ exclude = ["tests*", "web*", "benchmarks*", "docs*"]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-v --strict-markers"
+pythonpath = ["."]

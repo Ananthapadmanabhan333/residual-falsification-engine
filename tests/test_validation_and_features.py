@@ -1,6 +1,11 @@
 import json
+import sys
+from pathlib import Path
 import numpy as np
 import pytest
+
+# Ensure repo root is in sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from residual_falsification.types import (
     TransitionSample,
